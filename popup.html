@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tab Workspace Manager</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Body Styles */
+        body {
+            width: 380px;
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* slate-100 */
+            color: #1e293b; /* slate-800 */
+            margin: 0;
+        }
+
+        /* Main container */
+        .container {
+            padding: 1rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .header-icon {
+            color: #4f46e5; /* indigo-600 */
+        }
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a; /* slate-900 */
+        }
+
+        /* Input Form */
+        .form-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        #workspace-name {
+            flex-grow: 1;
+            padding: 0.625rem;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1; /* slate-300 */
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+        #workspace-name::placeholder {
+            color: #94a3b8; /* slate-400 */
+        }
+        #workspace-name:focus {
+            outline: none;
+            border-color: #6366f1; /* indigo-500 */
+            box-shadow: 0 0 0 2px #a5b4fc; /* indigo-300 */
+        }
+
+        #save-workspace {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.625rem;
+            background-color: #4f46e5; /* indigo-600 */
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        #save-workspace:hover {
+            background-color: #4338ca; /* indigo-700 */
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            transform: translateY(-2px);
+        }
+        #save-workspace:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px #a5b4fc;
+        }
+        .save-icon-text {
+            margin-left: 0.5rem;
+        }
+        
+        /* Divider */
+        .divider {
+            position: relative;
+            margin: 1.5rem 0;
+        }
+        .divider-line {
+            position: absolute;
+            width: 100%;
+            top: 50%;
+            left: 0;
+            border-top: 1px solid #cbd5e1; /* slate-300 */
+        }
+        .divider-text-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+        .divider-text {
+            background-color: #f1f5f9; /* slate-100 */
+            padding: 0 0.5rem;
+            font-size: 0.875rem;
+            color: #64748b; /* slate-500 */
+        }
+
+        /* Workspaces List */
+        #workspaces-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 16rem;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+        #no-workspaces-message {
+            color: #64748b; /* slate-500 */
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        /* Individual Workspace Item */
+        .workspace-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background-color: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            border: 1px solid #e2e8f0; /* slate-200 */
+            transition: all 0.2s ease-in-out;
+        }
+        .workspace-item:hover {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .workspace-name {
+            font-weight: 600;
+            color: #334155; /* slate-700 */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .workspace-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .workspace-item:hover .workspace-buttons {
+            opacity: 1;
+        }
+        .icon-button {
+            padding: 0.375rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-radius: 0.375rem;
+            color: #64748b; /* slate-500 */
+            transition: color 0.2s, background-color 0.2s;
+        }
+        .icon-button:hover {
+            color: #16a34a; /* green-600 */
+            background-color: #dcfce7; /* green-100 */
+        }
+        .icon-button.delete:hover {
+            color: #dc2626; /* red-600 */
+            background-color: #fee2e2; /* red-100 */
+        }
+
+        /* Custom Scrollbar */
+        #workspaces-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        #workspaces-list::-webkit-scrollbar-track {
+            background: #f1f5f9; /* slate-100 */
+        }
+        #workspaces-list::-webkit-scrollbar-thumb {
+            background: #94a3b8; /* slate-400 */
+            border-radius: 3px;
+        }
+        #workspaces-list::-webkit-scrollbar-thumb:hover {
+            background: #64748b; /* slate-500 */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="header-icon"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            <h1 class="header-title">Workspace Manager</h1>
+        </div>
+
+        <!-- Input and Save Button -->
+        <div class="form-group">
+            <input type="text" id="workspace-name" placeholder="New workspace name...">
+            <button id="save-workspace">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <span class="save-icon-text">Save</span>
+            </button>
+        </div>
+
+        <!-- Divider with label -->
+        <div class="divider">
+            <div class="divider-line" aria-hidden="true"></div>
+            <div class="divider-text-container">
+                <span class="divider-text">Workspaces</span>
+            </div>
+        </div>
+
+        <!-- List of Saved Workspaces -->
+        <div id="workspaces-list">
+            <!-- Workspaces will be dynamically inserted here by popup.js -->
+            <p id="no-workspaces-message">Your saved workspaces will appear here.</p>
+        </div>
+    </div>
+
+    <!-- Link to the JavaScript file -->
+    <script src="popup.js"></script>
+
+</body>
+</html>
